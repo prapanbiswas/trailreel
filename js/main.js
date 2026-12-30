@@ -267,11 +267,11 @@ const loadFiles = (files) => { if (files?.length)
     void useData({ type: 'parse', files: [...files] }, 'Your data'); };
 // ---- dialogs ----
 function uploadDialog() {
-    const input = h('input', { type: 'file', accept: '.json,application/json', multiple: true, hidden: true, onchange: () => { loadFiles(input.files); dialog.close(); } });
-    const dialog = modal('Add your Timeline', h('div', {}, h('button', { type: 'button', class: 'dropzone', onclick: () => input.click() }, h('span', { html: icons.upload }), h('b', {}, 'Choose or drop a JSON file'), h('small', {}, 'Timeline.json, location-history.json or Takeout')), input, h('p', { class: 'badge' }, h('span', { html: icons.shield }), 'Processed locally on your device — never uploaded'), EXPORT_HELP(), h('button', { type: 'button', class: 'btn wide', onclick: () => { dialog.close(); set({ title: 'My 2026 Journey' }); void useData({ type: 'sample' }, 'Sample'); } }, 'Use the sample trip')));
+    const input = h('input', { type: 'file', accept: '.json,.gpx,application/json,application/gpx+xml', multiple: true, hidden: true, onchange: () => { loadFiles(input.files); dialog.close(); } });
+    const dialog = modal('Add your Timeline', h('div', {}, h('button', { type: 'button', class: 'dropzone', onclick: () => input.click() }, h('span', { html: icons.upload }), h('b', {}, 'Choose or drop a Timeline or GPX file'), h('small', {}, 'Timeline.json, location-history.json, Takeout or .gpx')), input, h('p', { class: 'badge' }, h('span', { html: icons.shield }), 'Processed locally on your device — never uploaded'), EXPORT_HELP(), h('button', { type: 'button', class: 'btn wide', onclick: () => { dialog.close(); set({ title: 'My 2026 Journey' }); void useData({ type: 'sample' }, 'Sample'); } }, 'Use the sample trip')));
 }
 function aboutDialog() {
-    const dialog = modal('About', h('div', {}, h('p', {}, 'Your location file is read, drawn and encoded in this browser. It is never uploaded.'), h('p', { class: 'hint' }, 'Map tiles are downloaded from the provider of the layer you choose, so its servers can see your IP address and which map areas you view, including areas along your route.'), h('button', { type: 'button', class: 'btn wide', onclick: () => { dialog.close(); licenses(); } }, 'Open Source Licenses')));
+    const dialog = modal('About', h('div', {}, h('p', {}, 'Your location file is read, drawn and encoded in this browser. It is never uploaded.'), h('p', { class: 'hint' }, 'Map tiles are downloaded from the provider of the layer you choose, so its servers can see your IP address and which map areas you view, including areas along your route.'), h('a', { class: 'btn wide', href: './guide.html', target: '_blank' }, 'How to use'), h('a', { class: 'btn wide', href: './developer.html', target: '_blank' }, 'Developer: Prapan Biswas'), h('button', { type: 'button', class: 'btn wide', onclick: () => { dialog.close(); licenses(); } }, 'Open Source Licenses')));
 }
 const drop = h('div', { class: 'drop', hidden: true }, h('div', { class: 'glass' }, h('b', {}, 'Drop to load'), h('p', { class: 'badge' }, 'Processed locally on your device — never uploaded')));
 document.body.append(drop);
@@ -319,6 +319,7 @@ subscribe((keys) => {
 });
 // ---- start ----
 addEventListener('resize', () => setSheet(sheet));
+document.documentElement.style.setProperty('--accent', state.style.trailA);
 panels.open('presets');
 setSheet(1);
 syncPlay();

@@ -3,7 +3,7 @@ import { icons } from './icons.js';
 import { modal } from './modals.js';
 import { segmented, syncers } from './controls.js';
 import { state, set, EXPORT_SIZE } from '../uiState.js';
-import { exportVideo, pickCodec, recorderType, bitrate } from '../videoExporter.js';
+import { exportVideo, exportPoster, pickCodec, recorderType, bitrate } from '../videoExporter.js';
 const clock = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
 /** `journey` is read at start time, because changing the aspect in this dialog rebuilds it. */
 export function exportDialog(journey) {
@@ -27,7 +27,23 @@ export function exportDialog(journey) {
                 ? 'This browser cannot encode H.264 directly, so the video is recorded in real time. It takes at least as long as the video, and the file may be WebM.'
                 : 'This browser can neither encode nor record video. Try a current version of Chrome, Edge or Safari.';
     }
-    body.append(segmented('Frame rate', [[30, '30 fps'], [60, '60 fps']], () => state.fps, v => set({ fps: v })), segmented('Quality', [['standard', 'Standard'], ['high', 'High']], () => state.quality, v => set({ quality: v })), segmented('Aspect', [['9:16', '9:16'], ['1:1', '1:1'], ['16:9', '16:9']], () => state.aspect, v => set({ aspect: v })), info, notice, start);
+    const poster = h('button', { type: 'button', class: 'btn wide', onclick: async () => {
+            const j = journey();
+            if (!j)
+                return;
+            poster.disabled = true;
+            try {
+                const href = URL.createObjectURL(await exportPoster(j, state));
+                h('a', { href, download: `my-journey-${state.aspect.replace(':', 'x')}.png` }).click();
+                setTimeout(() => URL.revokeObjectURL(href), 10000);
+            }
+            catch (err) {
+                notice.hidden = false;
+                notice.textContent = err.message;
+            }
+            poster.disabled = false;
+        } }, 'Save as picture (PNG)');
+    body.append(segmented('Frame rate', [[30, '30 fps'], [60, '60 fps']], () => state.fps, v => set({ fps: v })), segmented('Quality', [['standard', 'Standard'], ['high', 'High']], () => state.quality, v => set({ quality: v })), segmented('Aspect', [['9:16', '9:16'], ['1:1', '1:1'], ['16:9', '16:9']], () => state.aspect, v => set({ aspect: v })), info, notice, start, poster);
     syncers.push(() => { if (!running)
         void describe(); });
     void describe();

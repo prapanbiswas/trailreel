@@ -1,6 +1,8 @@
 # Trailreel
 
-Turns a Google Timeline export into an animated journey video in your browser.
+Turns a Google Maps Timeline or GPX file into an animated journey video in your browser.
+
+**Live:** https://prapan.is-a.dev/trailreel/ · **Developer:** [Prapan Biswas](https://prapan.is-a.dev/)
 Plain HTML, CSS and JavaScript. No install and no build step.
 
 ## Run

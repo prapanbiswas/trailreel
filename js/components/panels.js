@@ -98,6 +98,6 @@ export function buildPanels(hooks) {
         hooks.onTab(id);
     }
     const handle = h('button', { type: 'button', class: 'handle', 'aria-label': 'Resize panel' });
-    const root = h('aside', { class: 'panel glass' }, handle, h('nav', { role: 'tablist' }, ...buttons), h('div', { class: 'scroll' }, ...bodies));
+    const root = h('aside', { class: 'panel glass' }, handle, h('nav', { role: 'tablist' }, ...buttons), h('div', { class: 'scroll' }, ...bodies, h('p', { class: 'credit' }, 'Developed by ', h('a', { href: 'https://prapan.is-a.dev/', target: '_blank', rel: 'author noopener' }, 'Prapan Biswas'), ' · ', h('a', { href: './developer.html', target: '_blank' }, 'Credits'))));
     return { root, handle, open, sync: () => syncers.forEach(f => f()) };
 }

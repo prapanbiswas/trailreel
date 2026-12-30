@@ -10,11 +10,32 @@ const initial = {
     duration: 15, easing: 'smooth', hold: 2,
     fps: 30, quality: 'standard',
 };
+// The look is remembered on this device. Dates, hide zones, titles and custom tile addresses are not.
+const SAVED = ['themeId', 'style', 'layer', 'mapLook', 'mapDim', 'mapSaturation', 'textColor', 'coreOpacity', 'comet', 'tail', 'headlight', 'vignette', 'camera', 'aspect', 'layout', 'units', 'showDate', 'showDistance', 'showCounts', 'showCaptions', 'skipIdle', 'duration', 'easing', 'hold', 'fps', 'quality'];
+const KEY = 'trailreel.look.v1';
+try {
+    const old = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+    for (const k of SAVED)
+        if (typeof old[k] === typeof initial[k])
+            initial[k] = k === 'style' ? { ...initial.style, ...old[k] } : old[k];
+}
+catch { /* storage blocked or damaged */ }
+function remember() {
+    try {
+        const look = Object.fromEntries(SAVED.map(k => [k, initial[k]]));
+        if (look.layer === 'custom')
+            delete look.layer;
+        localStorage.setItem(KEY, JSON.stringify(look));
+    }
+    catch { /* optional */ }
+}
 const listeners = [];
 export const state = initial;
 export function set(patch) {
     Object.assign(state, patch);
     const keys = Object.keys(patch);
+    if (keys.some(k => SAVED.includes(k)))
+        remember();
     for (const l of listeners)
         l(keys);
 }

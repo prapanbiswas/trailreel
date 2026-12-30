@@ -166,3 +166,10 @@ export async function exportVideo(j, settings, sig, progress, forceRecorder = fa
         lock?.release?.();
     }
 }
+/** The finished route as a still PNG, at the export resolution. */
+export async function exportPoster(j, settings) {
+    const s = { ...settings, style: { ...settings.style } };
+    const rig = createRig(j, s);
+    await rig.render(s.duration, new AbortController().signal);
+    return new Promise((res, rej) => rig.canvas.toBlob(b => (b ? res(b) : rej(new Error('Could not create the picture'))), 'image/png'));
+}

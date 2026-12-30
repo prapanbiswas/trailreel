@@ -1,4 +1,5 @@
 import { parseTimeline, mergeRaw } from './parse.js';
+import { parseGpx } from './gpx.js';
 import { buildTrack } from './processing.js';
 import { sampleData } from './sample.js';
 let raw = null;
@@ -25,7 +26,8 @@ self.onmessage = async (e) => {
             const errors = [];
             for (const f of e.data.files) {
                 try {
-                    parts.push(parseTimeline(JSON.parse(await f.text())));
+                    const text = await f.text();
+                    parts.push(text.trimStart().startsWith('<') ? parseGpx(text) : parseTimeline(JSON.parse(text)));
                 }
                 catch (err) {
                     errors.push(`${f.name}: ${err instanceof SyntaxError ? 'not valid JSON' : err.message}`);
