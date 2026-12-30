@@ -1,0 +1,20 @@
+const svg = (body) => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+export const icons = {
+    logo: svg('<circle cx="5" cy="18" r="2"/><circle cx="19" cy="6" r="2"/><path d="M7 18h7a3.5 3.5 0 0 0 0-7h-4a3.5 3.5 0 0 1 0-7h7"/>'),
+    upload: svg('<path d="M12 16V4m-5 5 5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/>'),
+    shield: svg('<path d="M12 3 4 6v6c0 5 3.500 8 8 9 4.500-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>'),
+    info: svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8.500v.01"/>'),
+    play: svg('<path d="m8 5 11 7-11 7z" fill="currentColor"/>'),
+    pause: svg('<path d="M8 5v14M16 5v14"/>'),
+    film: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 10h4m10 0h4M3 14h4m10 0h4"/>'),
+    close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
+    grid: svg('<rect x="4" y="4" width="7" height="7" rx="1.500"/><rect x="13" y="4" width="7" height="7" rx="1.500"/><rect x="4" y="13" width="7" height="7" rx="1.500"/><rect x="13" y="13" width="7" height="7" rx="1.500"/>'),
+    drop: svg('<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>'),
+    map: svg('<path d="m9 4-6 2v14l6-2 6 2 6-2V4l-6 2zM9 4v14m6-12v14"/>'),
+    text: svg('<path d="M5 6V4h14v2M12 4v16m-3 0h6"/>'),
+    motion: svg('<circle cx="12" cy="13" r="8"/><path d="M12 13V9M9 2h6"/>'),
+    pin: svg('<path d="M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/>'),
+    frame: svg('<path d="M4 9V5a1 1 0 0 1 1-1h4m6 0h4a1 1 0 0 1 1 1v4m0 6v4a1 1 0 0 1-1 1h-4m-6 0H5a1 1 0 0 1-1-1v-4"/>'),
+    download: svg('<path d="M12 4v12m-5-5 5 5 5-5M4 20h16"/>'),
+    share: svg('<circle cx="6" cy="12" r="2.500"/><circle cx="17" cy="6" r="2.500"/><circle cx="17" cy="18" r="2.500"/><path d="m8.200 10.800 6.600-3.600m-6.600 6 6.600 3.600"/>'),
+};
