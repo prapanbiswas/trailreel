@@ -1,6 +1,11 @@
 import { LOGICAL, SAFE } from './uiState.js';
 import { layerFor } from './tiles.js';
-export const FONT = "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif";
+export const FONTS = {
+    inter: "Inter, system-ui, -apple-system, 'Segoe UI', sans-serif",
+    serif: "Georgia, 'Times New Roman', serif",
+    mono: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
+    rounded: "ui-rounded, 'SF Pro Rounded', 'Nunito', Inter, sans-serif",
+};
 const month = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }).toUpperCase();
 export const day = (t) => new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
 export function captionAt(j, progress) {
@@ -22,6 +27,7 @@ export function drawHud(st, j, s, head, caption) {
     const { ctx, scale } = st;
     const [W, H] = LOGICAL[s.aspect];
     const [sTop, sRight, sBottom, sLeft] = SAFE[s.aspect];
+    const FONT = FONTS[s.font] || FONTS.inter;
     const color = s.style.hudText, shadow = s.style.dark ? 'rgba(0,0,0,.75)' : 'rgba(255,255,255,.85)';
     ctx.save();
     ctx.scale(scale, scale);

@@ -8,7 +8,7 @@ export function modal(title, body, opts = {}) {
     const onKey = (e) => { if (e.key === 'Escape' && !opts.locked)
         close(); };
     const x = h('button', { type: 'button', class: 'icon', 'aria-label': 'Close', html: icons.close, onclick: close });
-    const card = h('div', { class: 'modal glass', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: -1 }, h('header', {}, h('h2', {}, title), opts.locked ? null : x), body);
+    const card = h('div', { class: opts.wide ? 'modal glass wide' : 'modal glass', role: 'dialog', 'aria-modal': 'true', 'aria-label': title, tabindex: -1 }, h('header', {}, h('h2', {}, title), opts.locked ? null : x), body);
     const back = h('div', { class: 'backdrop', onclick: (e) => { if (e.target === back && !opts.locked)
             close(); } }, card);
     document.body.append(back);
@@ -16,7 +16,6 @@ export function modal(title, body, opts = {}) {
     card.focus();
     return { close };
 }
-export const EXPORT_HELP = () => h('div', { class: 'hint' }, h('p', {}, h('b', {}, 'Android: '), 'Settings, Location, Location services, Timeline, then Export Timeline data.'), h('p', {}, h('b', {}, 'iPhone: '), 'Google Maps, your profile picture, Settings, Personal content, then Export Timeline data.'), h('p', {}, 'Menu names vary by version. ', h('a', { href: 'https://support.google.com/maps/answer/14169818', target: '_blank', rel: 'noopener noreferrer' }, 'Google help on Timeline')));
 export function licenses() {
     const link = (text, href) => h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
     const ofl = h('pre', {}, 'Copyright 2016-2023 The Inter Project Authors.');

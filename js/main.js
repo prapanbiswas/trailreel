@@ -2,7 +2,8 @@ import { h } from './components/dom.js';
 import { icons } from './components/icons.js';
 import { segmented, syncers } from './components/controls.js';
 import { buildPanels } from './components/panels.js';
-import { modal, licenses, EXPORT_HELP } from './components/modals.js';
+import { modal, licenses } from './components/modals.js';
+import { uploadGuide, FLOW_ART } from './components/guide.js';
 import { exportDialog } from './components/exportDialog.js';
 import { state, set, subscribe, LOGICAL, SAFE } from './uiState.js';
 import { drawMap, onTiles, layerFor, effective } from './tiles.js';
@@ -45,6 +46,7 @@ function toast(message) {
 const sourcePill = h('button', { type: 'button', class: 'btn pill', onclick: () => uploadDialog() });
 function setSource(label) { sourcePill.innerHTML = icons.upload; sourcePill.append(h('span', {}, label)); }
 setSource('Sample');
+sourcePill.setAttribute('aria-label', 'Upload your file');
 const exportButton = h('button', { type: 'button', class: 'btn primary', disabled: true, onclick: () => {
         if (!journey)
             return;
@@ -268,10 +270,10 @@ const loadFiles = (files) => { if (files?.length)
 // ---- dialogs ----
 function uploadDialog() {
     const input = h('input', { type: 'file', accept: '.json,.gpx,application/json,application/gpx+xml', multiple: true, hidden: true, onchange: () => { loadFiles(input.files); dialog.close(); } });
-    const dialog = modal('Add your Timeline', h('div', {}, h('button', { type: 'button', class: 'dropzone', onclick: () => input.click() }, h('span', { html: icons.upload }), h('b', {}, 'Choose or drop a Timeline or GPX file'), h('small', {}, 'Timeline.json, location-history.json, Takeout or .gpx')), input, h('p', { class: 'badge' }, h('span', { html: icons.shield }), 'Processed locally on your device — never uploaded'), EXPORT_HELP(), h('button', { type: 'button', class: 'btn wide', onclick: () => { dialog.close(); set({ title: 'My 2026 Journey' }); void useData({ type: 'sample' }, 'Sample'); } }, 'Use the sample trip')));
+    const dialog = modal('Add your Timeline', h('div', {}, h('div', { html: FLOW_ART }), h('button', { type: 'button', class: 'dropzone', onclick: () => input.click() }, h('span', { html: icons.upload }), h('b', {}, 'Choose or drop a Timeline or GPX file'), h('small', {}, 'Timeline.json, location-history.json, Takeout or .gpx')), input, h('p', { class: 'badge' }, h('span', { html: icons.shield }), 'Processed locally on your device — never uploaded'), uploadGuide(), h('button', { type: 'button', class: 'btn wide', onclick: () => { dialog.close(); set({ title: 'My 2026 Journey' }); void useData({ type: 'sample' }, 'Sample'); } }, 'Use the sample trip')));
 }
 function aboutDialog() {
-    const dialog = modal('About', h('div', {}, h('p', {}, 'Your location file is read, drawn and encoded in this browser. It is never uploaded.'), h('p', { class: 'hint' }, 'Map tiles are downloaded from the provider of the layer you choose, so its servers can see your IP address and which map areas you view, including areas along your route.'), h('a', { class: 'btn wide', href: './guide.html', target: '_blank' }, 'How to use'), h('a', { class: 'btn wide', href: './developer.html', target: '_blank' }, 'Developer: Prapan Biswas'), h('button', { type: 'button', class: 'btn wide', onclick: () => { dialog.close(); licenses(); } }, 'Open Source Licenses')));
+    const dialog = modal('About', h('div', {}, h('p', {}, 'Your location file is read, drawn and encoded in this browser. It is never uploaded.'), h('p', { class: 'hint' }, 'Map tiles are downloaded from the provider of the layer you choose, so its servers can see your IP address and which map areas you view, including areas along your route.'), h('button', { type: 'button', class: 'btn wide', onclick: () => { dialog.close(); document.getElementById('about-page').showModal(); } }, 'What is Trailreel? Questions and answers'), h('a', { class: 'btn wide', href: './guide.html', target: '_blank' }, 'How to use'), h('a', { class: 'btn wide', href: './developer.html', target: '_blank' }, 'Developer: Prapan Biswas'), h('button', { type: 'button', class: 'btn wide', onclick: () => { dialog.close(); licenses(); } }, 'Open Source Licenses')));
 }
 const drop = h('div', { class: 'drop', hidden: true }, h('div', { class: 'glass' }, h('b', {}, 'Drop to load'), h('p', { class: 'badge' }, 'Processed locally on your device — never uploaded')));
 document.body.append(drop);

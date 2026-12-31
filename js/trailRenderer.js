@@ -15,6 +15,14 @@ export function rgba(a, b, u, alpha) {
     return `rgba(${x.map((v, i) => Math.round(v + (y[i] - v) * u)).join(',')},${alpha})`;
 }
 const BANDS = 48;
+
+/** Colour at position u (0..1) along any number of colour stops. */
+export function colorAt(colors, u, alpha) {
+    if (colors.length === 1)
+        return rgba(colors[0], colors[0], 0, alpha);
+    const x = Math.max(0, Math.min(1, u)) * (colors.length - 1), i = Math.min(colors.length - 2, Math.floor(x));
+    return rgba(colors[i], colors[i + 1], x - i, alpha);
+}
 export function drawTrail(st, j, s, head, view, time, outro) {
     const { ctx, scale } = st;
     const t = s.style, pts = j.track.pts;
@@ -25,7 +33,9 @@ export function drawTrail(st, j, s, head, view, time, outro) {
     // Group segments into a few colour/alpha bands so each band is a single stroke.
     const paths = new Map();
     const add = (i, ax, ay, bx, by) => {
-        const u = t.gradient ? (pts[i].t - t0) / span : 0;
+        let u = t.gradient ? (pts[i].t - t0) / span : 0;
+        if (s.flow && t.gradient)
+            u = 1 - Math.abs(((((j.w[i] * 3 - time * 0.25) % 1) + 1) % 1) * 2 - 1); // colours travel along the route
         const a = comet ? Math.max(0, Math.min(1, (j.w[i] - start) / s.tail)) : 1;
         const key = Math.round(u * BANDS) * 100 + Math.round(a * 12);
         let band = paths.get(key);
@@ -49,11 +59,16 @@ export function drawTrail(st, j, s, head, view, time, outro) {
     ctx.lineCap = 'butt';
     ctx.lineJoin = 'round';
     const w = t.width * scale;
+    const colors = t.colors?.length ? t.colors : [t.trailA, t.trailB];
+    const dash = s.lineStyle === 'dashed' ? [w * 2.6, w * 2] : s.lineStyle === 'dotted' ? [0.01, w * 2.1] : [];
+    if (s.lineStyle === 'dotted')
+        ctx.lineCap = 'round';
     const passes = t.glow > 0
         ? [[1 + 9 * t.glow, 0.05 * t.glow], [1 + 4.5 * t.glow, 0.12 * t.glow], [1 + 1.8 * t.glow, 0.28 * t.glow]]
         : [];
     passes.push([1, s.coreOpacity]);
     if (!t.dark) {
+        ctx.setLineDash(dash);
         ctx.strokeStyle = 'rgba(20,24,40,.7)';
         ctx.lineWidth = w + 3 * scale;
         for (const band of paths.values()) {
@@ -65,10 +80,11 @@ export function drawTrail(st, j, s, head, view, time, outro) {
     for (const [mult, alpha] of passes) {
         ctx.globalCompositeOperation = t.dark && mult > 1 ? 'lighter' : 'source-over';
         ctx.lineWidth = w * mult;
+        ctx.setLineDash(mult === 1 ? dash : []);
         for (const band of paths.values()) {
             if (band.a <= 0)
                 continue;
-            ctx.strokeStyle = rgba(t.trailA, t.trailB, band.u, alpha * band.a);
+            ctx.strokeStyle = colorAt(colors, band.u, alpha * band.a);
             ctx.stroke(band.path);
         }
     }
@@ -78,31 +94,60 @@ export function drawTrail(st, j, s, head, view, time, outro) {
         const color = t.gradient ? t.trailB : t.trailA;
         const pulse = 0.5 + 0.5 * Math.sin(time * Math.PI * 2);
         const [px, py] = project(j.x[Math.max(0, head.i - 1)], j.y[Math.max(0, head.i - 1)]);
+        const angle = Math.atan2(hy - py, hx - px);
+        const circle = (r) => { ctx.beginPath(); ctx.arc(hx, hy, r, 0, 7); };
+        ctx.setLineDash([]);
         ctx.globalCompositeOperation = t.dark ? 'lighter' : 'source-over';
-        if (Math.hypot(hx - px, hy - py) > 1) {
-            const angle = Math.atan2(hy - py, hx - px), reach = 34 * scale;
-            const cone = ctx.createRadialGradient(hx, hy, 0, hx, hy, reach);
-            cone.addColorStop(0, rgba(color, color, 0, 0.45));
-            cone.addColorStop(1, rgba(color, color, 0, 0));
-            ctx.fillStyle = cone;
-            ctx.beginPath();
-            ctx.moveTo(hx, hy);
-            ctx.arc(hx, hy, reach, angle - 0.45, angle + 0.45);
+        if (s.beacon === 'glow') {
+            if (Math.hypot(hx - px, hy - py) > 1) {
+                const reach = 34 * scale;
+                const cone = ctx.createRadialGradient(hx, hy, 0, hx, hy, reach);
+                cone.addColorStop(0, rgba(color, color, 0, 0.45));
+                cone.addColorStop(1, rgba(color, color, 0, 0));
+                ctx.fillStyle = cone;
+                ctx.beginPath();
+                ctx.moveTo(hx, hy);
+                ctx.arc(hx, hy, reach, angle - 0.45, angle + 0.45);
+                ctx.fill();
+            }
+            const r = (11 + 6 * pulse) * scale;
+            const halo = ctx.createRadialGradient(hx, hy, 0, hx, hy, r);
+            halo.addColorStop(0, rgba(color, color, 0, 0.85));
+            halo.addColorStop(1, rgba(color, color, 0, 0));
+            ctx.fillStyle = halo;
+            circle(r);
             ctx.fill();
         }
-        const r = (11 + 6 * pulse) * scale;
-        const halo = ctx.createRadialGradient(hx, hy, 0, hx, hy, r);
-        halo.addColorStop(0, rgba(color, color, 0, 0.85));
-        halo.addColorStop(1, rgba(color, color, 0, 0));
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(hx, hy, r, 0, 7);
-        ctx.fill();
         ctx.globalCompositeOperation = 'source-over';
         ctx.fillStyle = t.dark ? '#ffffff' : color;
-        ctx.beginPath();
-        ctx.arc(hx, hy, 3.6 * scale, 0, 7);
-        ctx.fill();
+        ctx.strokeStyle = color;
+        if (s.beacon === 'ring') {
+            const wave = (time % 1);
+            ctx.lineWidth = 2 * scale;
+            ctx.globalAlpha = (1 - outro) * (1 - wave);
+            circle((5 + 16 * wave) * scale);
+            ctx.stroke();
+            ctx.globalAlpha = 1 - outro;
+            circle(7 * scale);
+            ctx.stroke();
+        }
+        if (s.beacon === 'arrow') {
+            ctx.translate(hx, hy);
+            ctx.rotate(angle);
+            ctx.beginPath();
+            ctx.moveTo(11 * scale, 0);
+            ctx.lineTo(-7 * scale, -7 * scale);
+            ctx.lineTo(-3 * scale, 0);
+            ctx.lineTo(-7 * scale, 7 * scale);
+            ctx.closePath();
+            ctx.lineWidth = 2 * scale;
+            ctx.stroke();
+            ctx.fill();
+        }
+        else {
+            circle((s.beacon === 'dot' ? 5 : 3.6) * scale);
+            ctx.fill();
+        }
     }
     ctx.restore();
 }

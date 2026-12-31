@@ -1,0 +1,17 @@
+{
+  "name": "Trailreel \u2013 Travel Video Maker",
+  "short_name": "Trailreel",
+  "description": "Free Google Maps Timeline video maker. Turn Timeline.json or GPX into a My 2026 Journey travel map animation for Reels, TikTok and Shorts. No sign-up.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05060a",
+  "theme_color": "#07080f",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

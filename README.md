@@ -2,8 +2,15 @@
 
 Turns a Google Maps Timeline or GPX file into an animated journey video in your browser.
 
-**Live:** https://prapan.is-a.dev/trailreel/ · **Developer:** [Prapan Biswas](https://prapan.is-a.dev/)
+**Live:** https://trailreel.space/ · **Developer:** [Prapan Biswas](https://prapan.is-a.dev/)
 Plain HTML, CSS and JavaScript. No install and no build step.
+
+## Features
+
+- 20 mood presets with previews, up to six trail colours, line, beacon and font styles
+- Your look and named styles are saved in the browser
+- Illustrated export guide in the upload dialog
+- See `SEO.md` for the keyword plan
 
 ## Run
 
